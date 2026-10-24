@@ -3905,6 +3905,9 @@ impl Reviewer {
                                             crate::project::ProjectId::BinutilsGdb => {
                                                 "sashiko:binutils_gdb_patch_review"
                                             }
+                                            crate::project::ProjectId::Userspace => {
+                                                crate::workflows::linux_bug::no_bug_pipeline()
+                                            }
                                         };
                                         let discovery_db = ctx.db.with_bug_actor(
                                             ctx.settings.project.attribution(),

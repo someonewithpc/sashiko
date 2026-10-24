@@ -32,6 +32,7 @@ pub mod qemu_patch_review;
 pub mod related_preexisting;
 pub mod review_map;
 pub mod sashiko_patch_review;
+pub mod userspace_patch_review;
 pub mod verification_shards;
 pub mod zephyr_patch_review;
 
@@ -46,6 +47,7 @@ pub fn stage_short_label(project: ProjectId, stage: &str) -> Option<&'static str
         ProjectId::E2fsprogs => e2fsprogs_patch_review::stage_short_label(stage),
         ProjectId::Llvm => llvm_patch_review::stage_short_label(stage),
         ProjectId::BinutilsGdb => binutils_gdb_patch_review::stage_short_label(stage),
+        ProjectId::Userspace => userspace_patch_review::stage_short_label(stage),
     }
 }
 
@@ -81,6 +83,10 @@ pub fn default_stage_count(project: ProjectId) -> usize {
         ProjectId::BinutilsGdb => {
             binutils_gdb_patch_review::ANALYSIS_STAGES.len()
                 + binutils_gdb_patch_review::CONSOLIDATION_STAGES.len()
+        }
+        ProjectId::Userspace => {
+            userspace_patch_review::ANALYSIS_STAGES.len()
+                + userspace_patch_review::CONSOLIDATION_STAGES.len()
         }
     }
 }
@@ -245,6 +251,21 @@ pub fn planned_stages_from(project: ProjectId, stage_names: &[&'static str]) -> 
             if !planned.is_empty() {
                 planned.extend(
                     binutils_gdb_patch_review::CONSOLIDATION_STAGES
+                        .iter()
+                        .map(|s| s.name.to_string()),
+                );
+            }
+            planned
+        }
+        ProjectId::Userspace => {
+            let mut planned: Vec<String> = stage_names
+                .iter()
+                .filter(|n| userspace_patch_review::analysis_stage_by_name(n).is_some())
+                .map(|n| n.to_string())
+                .collect();
+            if !planned.is_empty() {
+                planned.extend(
+                    userspace_patch_review::CONSOLIDATION_STAGES
                         .iter()
                         .map(|s| s.name.to_string()),
                 );
